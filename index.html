@@ -3,13 +3,57 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GENERAL HOOK — Free In-Browser Mock API Server & Webhook Inspector</title>
-    <meta name="description" content="General Hook is a free mock API server and webhook inspector that runs entirely in your browser via WebAssembly. Instantly build and test APIs, import OpenAPI or Postman specs, or capture live webhooks — no account, no backend, no setup required." />
+    <title>Free Mock API Server &amp; Webhook Inspector · General Hook</title>
+    <meta name="description" content="Free in-browser mock API server and webhook inspector. Build and test APIs, import OpenAPI or Postman specs, and capture live webhooks — no account, no backend." />
+    <link rel="canonical" href="https://generalhook.com/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="General Hook" />
+    <meta property="og:url" content="https://generalhook.com/" />
+    <meta property="og:title" content="Free Mock API Server &amp; Webhook Inspector · General Hook" />
+    <meta property="og:description" content="Free in-browser mock API server and webhook inspector. Build and test APIs, import OpenAPI or Postman specs, and capture live webhooks — no account, no backend." />
+    <meta property="og:image" content="https://generalhook.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="General Hook — free in-browser mock API server and webhook inspector" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free Mock API Server &amp; Webhook Inspector · General Hook" />
+    <meta name="twitter:description" content="Free in-browser mock API server and webhook inspector. Build and test APIs, import OpenAPI or Postman specs, and capture live webhooks — no account, no backend." />
+    <meta name="twitter:image" content="https://generalhook.com/og-image.png" />
+
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/style.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "General Hook",
+      "url": "https://generalhook.com/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (runs in the browser)",
+      "description": "Free in-browser mock API server and webhook inspector. Build and test APIs, import OpenAPI or Postman specs, and capture live webhooks — no account, no backend.",
+      "featureList": [
+        "Free mock API server",
+        "Webhook inspector with public URL",
+        "Import OpenAPI, Swagger, Postman, Insomnia and HAR",
+        "Generate OpenAPI YAML",
+        "Runs entirely in the browser via WebAssembly — no install, no account"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "datePublished": "2026-06-16",
+      "dateModified": "2026-06-16"
+    }
+    </script>
   <script>if(localStorage.getItem('general-hook:theme')==='light')document.body.classList.add('light');</script>
   </head>
   <body class="scene-page">
@@ -266,7 +310,7 @@
     <!-- Welcome screen -->
     <div id="welcome-screen">
       <div class="welcome-card">
-        <div class="welcome-logo">GENERAL HOOK</div>
+        <h1 class="welcome-logo">General Hook — Free In-Browser Mock API Server &amp; Webhook Inspector</h1>
         <p class="welcome-lead">Build and test APIs instantly — no account, no backend, no setup.</p>
         <p class="welcome-body">
           General Hook is a free mock API server and webhook inspector that runs entirely in your browser.
@@ -283,6 +327,7 @@
           To start a fresh server with a new configuration, simply refresh the tab.
         </div>
         <button class="btn-primary" id="welcome-start-btn">GET STARTED</button>
+        <p class="welcome-updated">Last updated <time datetime="2026-06-16">16 June 2026</time></p>
       </div>
     </div>
 
