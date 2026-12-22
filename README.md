@@ -9,7 +9,7 @@ It lets you:
 - generate OpenAPI YAML from scratch
 - run a webhook receiver with a public URL
 
-The UI uses a ZX Spectrum-inspired visual style, including the loading overlay shown when a server boots.
+The UI is drawn as a pixel art scene with a ship at sea, in night and day versions. The page scrolls from the sky down to the sea bed.
 
 ## Project Structure
 
@@ -17,12 +17,31 @@ The application now lives at the repository root.
 
 Key paths:
 
+- `index.html` for the home page
+- `webhook-tester.html`, `openapi-mock-server.html` and `har-to-mock-server.html` for the tool pages
+- `compare.html` and `compare/` for the comparisons
+- `docs.html` for the docs
+- `partials/` for the header, footer, tool and other shared markup
 - `src/main.js` for app state, startup flow, and UI logic
 - `src/openapi.js` for import/export parsing and OpenAPI generation
-- `src/style.css` for the Spectrum-themed UI
+- `src/style.css` for the tool and base styles
+- `src/site.css` for page layout, header, footer and window styles
+- `src/site.js` for the header menu, day or night switch and sea sound
+- `src/world.js` for the animated sky, sea and sea bed
+- `public/icons.svg` for the pixel icon set, drawn on an 11 by 11 grid
 - `public/project/` for the generated mock server runtime
 - `public/webhook/` for the webhook receiver runtime
-- `docs.html` for the in-app docs page
+
+## Adding a page
+
+Every `.html` file in the root and in `compare/` is built automatically. `vite.config.js` fills in these markers:
+
+- `<!-- include header -->` is replaced with `partials/header.html`, and the same goes for the other partials
+- `<!-- contents -->` becomes a list of links to the page's `<h2 id="...">` headings
+
+A page that has the tool on it also loads `src/main.js`. Set `data-start-tab` on `<body>` to choose the open tab, and `data-start-sample` to load a file from `public/test-files/`.
+
+Add new pages to `public/sitemap.xml`.
 
 ## Requirements
 

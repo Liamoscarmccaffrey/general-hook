@@ -2,28 +2,92 @@ import yaml from "js-yaml";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+const JSON_TYPE = /json|^\*\/\*$/i;
+
+const HOST =
+  /^(\{\{[^}]*\}\}|localhost|[\w-]+(\.[\w-]+)+)(:\d+|:\{\{[^}]*\}\})?(?=\/|$)/;
+
 function extractPath(urlStr) {
-  if (!urlStr) return "/";
-  try { return new URL(urlStr).pathname || "/"; } catch (_) {}
-  // Relative or path-only
-  const stripped = urlStr.replace(/^https?:\/\/[^/]+/, "");
-  return stripped.startsWith("/") ? stripped.split("?")[0] : "/" + stripped.split("?")[0];
+  const path = String(urlStr || "")
+    .trim()
+    .split(/[?#]/)[0]
+    .replace(/^[^/]*:\/\/[^/]*/, "")
+    .replace(HOST, "")
+    .replace(/\{\{\s*([^}]+?)\s*\}\}/g, "{$1}");
+  return path.startsWith("/") ? path : "/" + path;
 }
 
-function inferExample(schema) {
-  if (!schema || typeof schema !== "object") return {};
+function resolveRef(node, root) {
+  let current = node;
+  const visited = new Set();
+  while (current?.$ref) {
+    const ref = current.$ref;
+    if (!ref.startsWith("#/") || visited.has(ref)) return {};
+    visited.add(ref);
+    current = ref
+      .slice(2)
+      .split("/")
+      .map((k) => decodeURIComponent(k).replace(/~1/g, "/").replace(/~0/g, "~"))
+      .reduce((value, key) => value?.[key], root);
+  }
+  return current || {};
+}
+
+const STRING_FORMATS = {
+  "date-time": "2026-01-01T00:00:00Z",
+  date: "2026-01-01",
+  email: "user@example.com",
+  uuid: "00000000-0000-4000-8000-000000000000",
+  uri: "https://example.com",
+};
+
+function inferExample(schemaOrRef, root, parents = []) {
+  const schema = resolveRef(schemaOrRef, root);
+  if (parents.includes(schema)) return null;
+  const path = [...parents, schema];
+
   if (schema.example !== undefined) return schema.example;
-  if (schema.type === "array") return [inferExample(schema.items || {})];
-  if (schema.type === "object" || schema.properties) {
+  if (Array.isArray(schema.examples) && schema.examples.length) return schema.examples[0];
+  if (schema.default !== undefined) return schema.default;
+  if (schema.const !== undefined) return schema.const;
+  if (schema.enum?.length) return schema.enum[0];
+
+  const variant = schema.oneOf?.[0] || schema.anyOf?.[0];
+  if (variant) return inferExample(variant, root, path);
+
+  const type = Array.isArray(schema.type)
+    ? schema.type.find((t) => t !== "null")
+    : schema.type;
+
+  if (type === "array") {
+    const item = inferExample(schema.items || {}, root, path);
+    return item === null ? [] : [item];
+  }
+  if (type === "object" || schema.properties || schema.allOf) {
     const obj = {};
-    for (const [k, v] of Object.entries(schema.properties || {})) obj[k] = inferExample(v);
+    for (const part of schema.allOf || []) {
+      Object.assign(obj, inferExample(part, root, path));
+    }
+    for (const [k, v] of Object.entries(schema.properties || {})) {
+      obj[k] = inferExample(v, root, path);
+    }
     return obj;
   }
-  if (schema.type === "string")  return "string";
-  if (schema.type === "integer") return 0;
-  if (schema.type === "number")  return 0;
-  if (schema.type === "boolean") return false;
+  if (type === "string") return STRING_FORMATS[schema.format] || "string";
+  if (type === "integer" || type === "number") return 0;
+  if (type === "boolean") return false;
   return {};
+}
+
+function pickResponse(op, root) {
+  const responses = op.responses || {};
+  const code =
+    Object.keys(responses).find((c) => /^2/.test(c)) ||
+    (responses.default ? "default" : null);
+  return {
+    status: /^\d{3}$/.test(code) ? Number(code) : 200,
+    response: resolveRef(responses[code], root),
+  };
 }
 
 // ── OpenAPI 3.x → routes[] ────────────────────────────────────────────────────
@@ -37,18 +101,19 @@ export function openapiToRoutes(spec) {
       const op = pathItem[method];
       if (!op) continue;
 
-      const responses = op.responses || {};
-      const successCode = Object.keys(responses).find((c) => String(c).match(/^2/)) || "200";
-      const response = responses[successCode] || {};
-      const content = (response.content || {})["application/json"] || {};
-      const schema = content.schema || {};
+      const { status, response } = pickResponse(op, spec);
+      const types = response.content || {};
+      const jsonType = Object.keys(types).find((t) => JSON_TYPE.test(t));
+      const content = types[jsonType] || {};
+      const named = resolveRef(Object.values(content.examples || {})[0], spec);
 
-      const body =
-        schema.example !== undefined      ? schema.example :
-        op["x-mock-response"] !== undefined ? op["x-mock-response"] :
-        inferExample(schema);
+      let body;
+      if (content.example !== undefined)           body = content.example;
+      else if (named.value !== undefined)          body = named.value;
+      else if (op["x-mock-response"] !== undefined) body = op["x-mock-response"];
+      else                                         body = inferExample(content.schema || {}, spec);
 
-      routes.push({ method: method.toUpperCase(), path, status: parseInt(successCode) || 200, body });
+      routes.push({ method: method.toUpperCase(), path, status, body });
     }
   }
   return routes;
@@ -58,7 +123,7 @@ export function openapiToRoutes(spec) {
 
 function swagger2ToRoutes(spec) {
   const routes = [];
-  const basePath = spec.basePath || "";
+  const basePath = (spec.basePath || "").replace(/\/$/, "");
   const HTTP_METHODS = ["get", "post", "put", "patch", "delete"];
 
   for (const [pathStr, pathItem] of Object.entries(spec.paths || {})) {
@@ -66,28 +131,22 @@ function swagger2ToRoutes(spec) {
       const op = pathItem[method];
       if (!op) continue;
 
-      const responses = op.responses || {};
-      const successCode = Object.keys(responses).find((c) => String(c).match(/^2/)) || "200";
-      const response = responses[successCode] || {};
+      const { status, response } = pickResponse(op, spec);
+      const examples = response.examples || {};
+      const jsonType = Object.keys(examples).find((t) => JSON_TYPE.test(t));
 
       let body = {};
-      if (response.examples?.["application/json"]) {
-        body = response.examples["application/json"];
-      } else if (response.schema?.example !== undefined) {
-        body = response.schema.example;
-      } else if (op["x-mock-response"] !== undefined) {
-        body = op["x-mock-response"];
-      } else if (response.schema) {
-        body = inferExample(response.schema);
-      }
+      if (jsonType)                                body = examples[jsonType];
+      else if (op["x-mock-response"] !== undefined) body = op["x-mock-response"];
+      else if (response.schema)                    body = inferExample(response.schema, spec);
 
-      routes.push({ method: method.toUpperCase(), path: basePath + pathStr, status: parseInt(successCode) || 200, body });
+      routes.push({ method: method.toUpperCase(), path: basePath + pathStr, status, body });
     }
   }
   return routes;
 }
 
-// ── Postman Collection v2.x → routes[] ───────────────────────────────────────
+// ── Postman v2 to routes ───────────────────────────────────────
 
 function postmanToRoutes(collection) {
   const routes = [];
@@ -106,16 +165,16 @@ function postmanToRoutes(collection) {
       } else if (urlVal?.raw) {
         path = extractPath(urlVal.raw);
       } else if (urlVal?.path) {
-        path = "/" + (Array.isArray(urlVal.path) ? urlVal.path.filter(s => !s.startsWith(":")).join("/") : urlVal.path);
+        path = extractPath("/" + [].concat(urlVal.path).join("/"));
       }
 
-      // Use first saved response example if available
+      // Use the first saved response
       let status = 200;
       let body = {};
       const responses = item.response || [];
       if (responses.length > 0) {
         const first = responses[0];
-        status = first.code || first.status || 200;
+        status = first.code || 200;
         if (first.body) {
           try { body = JSON.parse(first.body); } catch (_) { body = first.body; }
         }
@@ -131,32 +190,45 @@ function postmanToRoutes(collection) {
 
 // ── HAR → routes[] ────────────────────────────────────────────────────────────
 
+// Page files, not API calls
+const PAGE_FILE = /^(image|font|audio|video)\/|html|css|javascript|wasm/;
+
+function harText({ text = "", encoding }) {
+  if (encoding !== "base64") return text;
+  const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
 function harToRoutes(har) {
   const routes = [];
   const seen = new Set();
 
-  for (const entry of (har.log?.entries || [])) {
-    const req = entry.request;
-    const res = entry.response;
-    if (!req || !res) continue;
+  for (const { request: req, response: res } of har.log?.entries || []) {
+    if (!req || !res?.status || req.method === "OPTIONS") continue;
+
+    const type = (res.content?.mimeType || "").toLowerCase().split(";")[0];
+    if (PAGE_FILE.test(type)) continue;
 
     const path = extractPath(req.url);
     const key = req.method + " " + path;
     if (seen.has(key)) continue; // keep first occurrence only
     seen.add(key);
 
-    const mime = (res.content?.mimeType || "").toLowerCase();
-    let body = {};
-    if (res.content?.text && mime.includes("json")) {
-      try { body = JSON.parse(res.content.text); } catch (_) {}
+    // A cached reply has its body
+    const status = res.status === 304 ? 200 : res.status;
+    const route = { method: (req.method || "GET").toUpperCase(), path, status, body: {} };
+    const text = harText(res.content || {});
+    if (text && type.includes("json")) {
+      try { route.body = JSON.parse(text); } catch (_) {}
+    } else if (text && /^text\/|xml/.test(type)) {
+      Object.assign(route, { contentType: type, body: text });
     }
-
-    routes.push({ method: (req.method || "GET").toUpperCase(), path, status: res.status || 200, body });
+    routes.push(route);
   }
   return routes;
 }
 
-// ── Insomnia export v4 → routes[] ────────────────────────────────────────────
+// ── Insomnia v4 to routes ────────────────────────────────────────────
 
 function insomniaToRoutes(data) {
   const routes = [];
@@ -185,7 +257,7 @@ const FORMAT_LABELS = {
   openapi3:  "OpenAPI 3.x",
   swagger2:  "Swagger 2.0",
   postman:   "Postman Collection",
-  har:       "HAR (captured traffic)",
+  har:       "HAR",
   insomnia:  "Insomnia Export",
   routes:    "routes.json",
 };
@@ -221,7 +293,7 @@ export function parseUploadedFile(filename, content) {
     case "insomnia": routes = insomniaToRoutes(parsed);   break;
     case "routes":
       for (const r of parsed) {
-        if (!r.method || !r.path) throw new Error("Each route needs a method and path.");
+        if (!r.method || !r.path) throw new Error("Every route needs a method and a path.");
       }
       routes = parsed;
       break;

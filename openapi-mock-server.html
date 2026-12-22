@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenAPI Mock Server: Turn a Spec Into a Live URL</title>
+    <meta name="description" content="Turn an OpenAPI 3 or Swagger 2.0 file into a mock server with a public URL. Uses the examples in your spec and generates data from its schemas." />
+    <link rel="canonical" href="https://generalhook.com/openapi-mock-server" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="General Hook" />
+    <meta property="og:url" content="https://generalhook.com/openapi-mock-server" />
+    <meta property="og:title" content="OpenAPI Mock Server: Turn a Spec Into a Live URL" />
+    <meta property="og:description" content="Turn an OpenAPI 3 or Swagger 2.0 file into a mock server with a public URL. Uses the examples in your spec and generates data from its schemas." />
+    <meta property="og:image" content="https://generalhook.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- include head -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "General Hook OpenAPI mock server",
+      "url": "https://generalhook.com/openapi-mock-server",
+      "description": "Turn an OpenAPI 3 or Swagger 2.0 file into a mock server with a public URL. Uses the examples in your spec and generates data from its schemas.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (runs in the browser)",
+      "featureList": [
+        "OpenAPI 3 and Swagger 2.0 import",
+        "Uses spec examples",
+        "Generates data from schemas",
+        "Public HTTPS URL"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "dateModified": "2026-12-22"
+    }
+    </script>
+  </head>
+  <body class="site" data-start-tab="upload" data-start-sample="ship-api.yaml">
+    <!-- include header -->
+
+    <main>
+      <section class="hero">
+        <!-- include sky -->
+        <div class="hero-inner wrap">
+          <div class="hero-copy">
+            <h1>OpenAPI mock server</h1>
+            <p>Drop in a spec and press RUN to serve it on a public URL. A sample is loaded to try.</p>
+          </div>
+
+          <!-- include ship -->
+
+          <!-- include tool -->
+        </div>
+      </section>
+
+      <div class="deep">
+        <canvas id="deep-canvas" aria-hidden="true"></canvas>
+
+        <div class="wrap page">
+          <article class="prose">
+            <h2 id="example">Try the sample spec</h2>
+            <p>
+              The file loaded above is <a href="/test-files/ship-api.yaml" download>ship-api.yaml</a>. It describes five operations on a
+              ship's crew. Press RUN, wait about ten seconds for the address and ask for the crew.
+            </p>
+            <pre>$ curl https://your-url.browserportal.io/crew
+<i>[{"id":1,"name":"Grace O'Malley","role":"Captain"},{"id":2,"name":"Anne Bonny","role":"Gunner"}]</i></pre>
+            <p>That list is written in the spec as an example. The route for a single sailor has only a schema, so its values are generated.</p>
+            <pre>$ curl https://your-url.browserportal.io/crew/7
+<i>{"id":0,"name":"Mary Read","role":"Captain","email":"user@example.com",
+ "joined":"2026-01-01T00:00:00Z","skills":["string"]}</i></pre>
+
+            <h2 id="bodies">How the response is chosen</h2>
+            <p>
+              The status is the first 2xx code listed for the operation, or 200 if there is none. For the body, the first of these
+              that exists is used.
+            </p>
+            <ol>
+              <li>The <code>example</code> beside the response's schema</li>
+              <li>The first of its named <code>examples</code></li>
+              <li>An <code>x-mock-response</code> on the operation</li>
+              <li>Data generated from the schema</li>
+            </ol>
+            <pre>paths:
+  /crew/captain:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              <b>example:</b>
+                id: 1
+                name: Grace O'Malley</pre>
+
+            <h3>Generated data</h3>
+            <p>
+              A property's own example comes first, followed by its default, and then the first value in its <code>enum</code>. Anything left is
+              filled in by type.
+            </p>
+            <div class="window">
+              <table>
+                <thead><tr><th>Schema</th><th>Value</th></tr></thead>
+                <tbody>
+                <tr><td><code>string</code></td><td><code>&quot;string&quot;</code></td></tr>
+                <tr><td><code>string</code>, format <code>email</code></td><td><code>&quot;user@example.com&quot;</code></td></tr>
+                <tr><td><code>string</code>, format <code>date-time</code></td><td><code>&quot;2026-01-01T00:00:00Z&quot;</code></td></tr>
+                <tr><td><code>string</code>, format <code>date</code></td><td><code>&quot;2026-01-01&quot;</code></td></tr>
+                <tr><td><code>string</code>, format <code>uuid</code></td><td><code>&quot;00000000-0000-4000-8000-000000000000&quot;</code></td></tr>
+                <tr><td><code>integer</code> or <code>number</code></td><td><code>0</code></td></tr>
+                <tr><td><code>boolean</code></td><td><code>false</code></td></tr>
+                <tr><td><code>array</code></td><td>One generated item</td></tr>
+                <tr><td><code>oneOf</code> or <code>anyOf</code></td><td>The first option</td></tr>
+                <tr><td><code>allOf</code></td><td>All parts merged</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The values are the same on every run, so a test can compare against them. For more lifelike data, put an
+              <code>example</code> on the property. It is then used in every response that includes the property.
+            </p>
+            <pre>Sailor:
+  type: object
+  properties:
+    id: { type: integer, <b>example: 7</b> }
+    name: { type: string, <b>example: Mary Read</b> }</pre>
+
+            <h2 id="edit">Change a response</h2>
+            <p>
+              An imported spec also fills the Create API tab. Choose <strong>Edit body</strong> on a route to replace its response, or remove
+              the route and add it again with a different status. Your file isn't changed.
+            </p>
+            <p>
+              To see how your app handles an error, add the route with a status such as 500 and press RUN in that tab. The spec's
+              own 4xx and 5xx responses aren't served.
+            </p>
+
+            <h2 id="paths">Paths and base URLs</h2>
+            <p>
+              A path parameter matches any value, so <code>/crew/{id}</code> answers <code>/crew/7</code> and <code>/crew/anne</code> alike. A fixed
+              path wins over a parameter, even if the spec lists it later. Query strings are ignored.
+            </p>
+            <p>
+              Swagger 2.0's <code>basePath</code> is added to the routes. The <code>servers</code> list in OpenAPI 3 isn't, so a spec with
+              <code>https://api.example.com/v1</code> there and a path of <code>/crew</code> is served at <code>/crew</code>.
+            </p>
+
+            <h2 id="frontend">Use it from a front end</h2>
+            <p>
+              Swap your API's base URL for the mock's address. It accepts calls from any site and any header, so
+              <code>fetch</code> works from localhost.
+            </p>
+            <pre>const API = "https://your-url.browserportal.io";
+
+const res = await fetch(`${API}/crew`, {
+  headers: { "x-api-key": "anything" },
+});
+console.log(await res.json());</pre>
+
+            <h2 id="not">What the mock doesn't check</h2>
+            <p>
+              Requests aren't validated against the spec. A POST with a missing field gets the same 201 as a correct one, and security
+              schemes are ignored. The response is fixed too, so the id in the path won't appear in the body.
+            </p>
+            <p>
+              References have to point inside the same file. If your spec is split up, bundle it first.
+            </p>
+            <pre>npx @redocly/cli bundle openapi.yaml -o bundled.yaml</pre>
+            <p>Only JSON responses are imported. An operation that returns XML or a file gets an empty JSON object, which you can replace in the editor.</p>
+
+            <h2 id="others">Other ways to mock a spec</h2>
+            <p>
+              We gave this same file to three other tools. Results differed most for examples and status codes, and they are all on the
+              <a href="/compare#mock">Compare page</a>.
+            </p>
+            <ul>
+              <li><a href="/compare/mockoon-alternative">Mockoon</a> runs on your computer and can keep the mock in your repository.</li>
+              <li><a href="/compare/beeceptor-alternative">Beeceptor</a> hosts it, with 50 free requests a day.</li>
+              <li><a href="/compare/postman-mock-server-alternative">Postman's free tool</a> hosts it for 24 hours.</li>
+            </ul>
+          </article>
+          <aside class="contents window" aria-label="On this page">
+            <div class="window-bar"><span class="window-name">On this page</span></div>
+            <!-- contents -->
+          </aside>
+        </div>
+
+        <!-- include footer -->
+      </div>
+    </main>
+
+    <!-- include tool-windows -->
+    <!-- include scripts -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

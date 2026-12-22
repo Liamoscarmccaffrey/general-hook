@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RequestBin Alternative: What Still Works in 2026</title>
+    <meta name="description" content="requestbin.com now leads to a Pipedream page that is offline. We tested requestbin.net, webhook.site and General Hook as replacements for inspecting webhooks." />
+    <link rel="canonical" href="https://generalhook.com/compare/requestbin-alternative" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="General Hook" />
+    <meta property="og:url" content="https://generalhook.com/compare/requestbin-alternative" />
+    <meta property="og:title" content="RequestBin Alternative: What Still Works in 2026" />
+    <meta property="og:description" content="requestbin.com now leads to a Pipedream page that is offline. We tested requestbin.net, webhook.site and General Hook as replacements for inspecting webhooks." />
+    <meta property="og:image" content="https://generalhook.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- include head -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "RequestBin alternatives that still work",
+      "description": "requestbin.com now leads to a Pipedream page that is offline. We tested requestbin.net, webhook.site and General Hook as replacements for inspecting webhooks.",
+      "url": "https://generalhook.com/compare/requestbin-alternative",
+      "image": "https://generalhook.com/compare/general-hook-dashboard.jpg",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "General Hook",
+        "url": "https://generalhook.com/"
+      }
+    }
+    </script>
+  </head>
+  <body class="site">
+    <!-- include header -->
+
+    <main>
+      <section class="hero page-hero">
+        <!-- include sky -->
+        <div class="hero-inner wrap">
+          <div class="hero-copy">
+            <h1>RequestBin alternatives that still work</h1>
+            <p>The original has gone, so we sent the same webhooks to three replacements. Tested on <time datetime="2026-12-22">22 December 2026</time>.</p>
+          </div>
+
+          <!-- include ship -->
+        </div>
+      </section>
+
+      <div class="deep">
+        <canvas id="deep-canvas" aria-hidden="true"></canvas>
+
+        <div class="wrap page">
+          <article class="prose">
+            <h2 id="happened">What happened to RequestBin</h2>
+            <p>
+              requestbin.com sends you to Pipedream, and the page it lands on said "Service temporarily unavailable" every time we
+              tried it. Pipedream switched off its Workflows product on 4 December 2026 after a security incident and retired it on 17 December.
+            </p>
+            <p>
+              If you had workflows there, the data is due to be deleted on 30 April 2027 and there is an export tool until then. The
+              details are in <a href="https://pipedream.com/docs/workflows.md">Pipedream's documentation</a>.
+            </p>
+            <p>
+              RequestBin began as an open source project that anyone could host. Its repository, Runscope/requestbin on GitHub, now
+              returns a 404.
+            </p>
+
+            <h2 id="verdict">Which replacement to use</h2>
+            <div class="window">
+              <table>
+                <thead><tr><th>Tool</th><th>Best for</th><th>Free limit</th></tr></thead>
+                <tbody>
+                <tr><td><a href='https://webhook.site'>webhook.site</a></td><td>Webhooks that arrive while you are away</td><td>50 requests in a week</td></tr>
+                <tr><td><a href='https://requestbin.net'>requestbin.net</a></td><td>A bin you return to in the same browser</td><td>500 a day, latest 100 kept</td></tr>
+                <tr><td><a href='/webhook-tester'>General Hook</a></td><td>Exact bytes, or replies written in code</td><td>No set limit, latest 100 kept</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The closest to the old RequestBin is webhook.site. General Hook is ours, and the test commands are
+              <a href="#rerun">at the end of the page</a>.
+            </p>
+
+            <h2 id="net">requestbin.net is a different service</h2>
+            <p>
+              The name is the same but the owner isn't. requestbin.net is an independent site. Its FAQ explains that the
+              Pipedream version has closed.
+            </p>
+            <p>
+              It has two kinds of bin. A hosted bin belongs to an account. A local bin works without one and saves its requests in your
+              browser, which is the kind we tested. It gives you an address on <code>oast.pro</code>, a domain built for security testing.
+              It logs DNS lookups as well as web requests, and some company networks may block it.
+            </p>
+
+            <h2 id="tests">The same webhooks in all three</h2>
+            <div class="window">
+              <table>
+                <thead><tr><th>Sent</th><th>webhook.site</th><th>requestbin.net</th><th>General Hook</th></tr></thead>
+                <tbody>
+                <tr><td>JSON with odd spacing</td><td>Identical</td><td>Spacing kept, <code>Zoë</code> garbled</td><td>Identical</td></tr>
+                <tr><td>13 bytes of binary</td><td>4 replaced</td><td>4 replaced</td><td>Identical</td></tr>
+                <tr><td>File in a form</td><td>Intact</td><td>4 bytes replaced</td><td>Intact, as base64</td></tr>
+                <tr><td>1 MB of JSON</td><td>Complete</td><td>Complete</td><td>Complete</td></tr>
+                <tr><td>Page closed</td><td>Stored</td><td>Never appeared</td><td>No answer</td></tr>
+                <tr><td>Reply</td><td>200, can be changed</td><td>200 with HTML</td><td>200 with JSON</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>With the page closed</h3>
+            <p>
+              We closed the requestbin.net page, sent two requests and opened it again. Both had been answered with a 200 and neither
+              showed up, although one sent afterwards did. This was a local bin, and a hosted one may behave differently.
+            </p>
+            <p>
+              webhook.site was the only one of the three to store requests with its page shut. General Hook's server is part of the tab, so
+              the sender gets no answer at all and can tell that something is wrong.
+            </p>
+
+            <h3>Letters outside English</h3>
+            <p>
+              The JSON contained the name Zoë. requestbin.net stored it as <code>ZoÃ«</code>, which happens if UTF-8 text is read as a
+              different encoding. A signature calculated from that text would not match the one the sender made.
+            </p>
+
+            <h3>Reading the list</h3>
+            <p>
+              webhook.site and General Hook show the method and path of every request. requestbin.net lists the sender's IP
+              address and the time, so you have to open an entry to see where it was sent. Its page checks for news every ten seconds,
+              and ours checks every two.
+            </p>
+            <figure class="window">
+              <a href="/compare/general-hook-dashboard.jpg"><img src="/compare/general-hook-dashboard.jpg" width="1280" height="800" loading="lazy" alt="General Hook showing a POST to /stripe, with the JSON body beside its headers" /></a>
+              <figcaption>The same kind of request in General Hook. The address you give to the sender is also the page you read.</figcaption>
+            </figure>
+
+            <h2 id="reply">Changing the reply</h2>
+            <p>
+              Some services test an address before they will use it. Slack sends a code and expects it back in the reply, so a fixed 200 fails
+              its check.
+            </p>
+            <p>
+              webhook.site lets you edit a fixed reply for free. requestbin.net's free account includes one mock API with a single rule. In General Hook you can write
+              the reply in JavaScript, and there is <a href="/webhook-tester#slack">a working Slack example</a>.
+            </p>
+
+            <h2 id="cost">Cost</h2>
+            <div class="window">
+              <table>
+                <thead><tr><th>Service</th><th>Free</th><th>First paid plan</th></tr></thead>
+                <tbody>
+                <tr><td>webhook.site</td><td>One address for a week</td><td>$9 a month, latest 1,000 kept</td></tr>
+                <tr><td>requestbin.net</td><td>3 bins, 500 requests a day for a bin</td><td>$12 a month, 20 bins</td></tr>
+                <tr><td>General Hook</td><td>Everything</td><td>There isn't one</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Prices are from <a href="https://webhook.site/pricing">webhook.site</a> and
+              <a href="https://requestbin.net">requestbin.net</a> on 22 December 2026. requestbin.net's paid plan can also forward and
+              replay requests.
+            </p>
+
+            <h2 id="host">Hosting your own</h2>
+            <p>
+              A small bin takes about ten lines. This one prints whatever arrives. It runs in General Hook's Upload API tab
+              or on any machine with Node.js and Express.
+            </p>
+            <pre>const express = require("express");
+const app = express();
+
+app.use(express.raw({ type: () =&gt; true, limit: "10mb" }));
+
+app.use((req, res) =&gt; {
+  console.log(req.method, req.originalUrl);
+  console.log(req.headers);
+  if (Buffer.isBuffer(req.body)) console.log(req.body.toString());
+  res.send("ok");
+});
+
+app.listen(3000);</pre>
+
+            <h2 id="rerun">Run the test yourself</h2>
+            <p>Set <code>URL</code> to an address from any of the three.</p>
+            <pre>URL="https://your-test-url"
+
+<b># spacing and an accent</b>
+curl "$URL/json" -H 'Content-Type: application/json' \
+  -d '{ "id":  "evt_test",   "amount": 10.00, "name": "Zoë" }'
+
+<b># raw binary</b>
+printf '\x89PNG\r\n\x1a\n\x00\x01\xff\xfe\x80' &gt; test.bin
+curl "$URL/binary" -H 'Content-Type: application/octet-stream' \
+  --data-binary @test.bin
+
+<b># file in a form</b>
+curl "$URL/form" -F note=hello -F file=@test.bin
+
+<b># close the page before this one</b>
+curl -i "$URL/closed" -d 'sent=while-closed'</pre>
+            <p><a class="btn-go" href="/webhook-tester">Open the webhook tester</a></p>
+          </article>
+          <aside class="contents window" aria-label="On this page">
+            <div class="window-bar"><span class="window-name">On this page</span></div>
+            <!-- contents -->
+          </aside>
+        </div>
+
+        <!-- include footer -->
+      </div>
+    </main>
+
+    <!-- include scripts -->
+  </body>
+</html>

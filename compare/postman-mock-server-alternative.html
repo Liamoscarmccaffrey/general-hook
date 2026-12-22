@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Postman Mock Server Alternative, Tested With One Spec</title>
+    <meta name="description" content="Postman has hosted mock servers and a free tool that needs no login. We gave the free tool and General Hook the same OpenAPI spec and compared the replies." />
+    <link rel="canonical" href="https://generalhook.com/compare/postman-mock-server-alternative" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="General Hook" />
+    <meta property="og:url" content="https://generalhook.com/compare/postman-mock-server-alternative" />
+    <meta property="og:title" content="Postman Mock Server Alternative, Tested With One Spec" />
+    <meta property="og:description" content="Postman has hosted mock servers and a free tool that needs no login. We gave the free tool and General Hook the same OpenAPI spec and compared the replies." />
+    <meta property="og:image" content="https://generalhook.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- include head -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "General Hook vs Postman mock servers",
+      "description": "Postman has hosted mock servers and a free tool that needs no login. We gave the free tool and General Hook the same OpenAPI spec and compared the replies.",
+      "url": "https://generalhook.com/compare/postman-mock-server-alternative",
+      "image": "https://generalhook.com/og-image.png",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "General Hook",
+        "url": "https://generalhook.com/"
+      }
+    }
+    </script>
+  </head>
+  <body class="site">
+    <!-- include header -->
+
+    <main>
+      <section class="hero page-hero">
+        <!-- include sky -->
+        <div class="hero-inner wrap">
+          <div class="hero-copy">
+            <h1>General Hook vs Postman mock servers</h1>
+            <p>Postman has two ways to mock an API. We tested the one that needs no login, using the same spec as General Hook, on <time datetime="2026-12-22">22 December 2026</time>.</p>
+          </div>
+
+          <!-- include ship -->
+        </div>
+      </section>
+
+      <div class="deep">
+        <canvas id="deep-canvas" aria-hidden="true"></canvas>
+
+        <div class="wrap page">
+          <article class="prose">
+            <h2 id="verdict">Which one to use</h2>
+            <div class="window verdict">
+              <div><h3>Postman</h3><p>Choose its hosted mock servers if your team keeps its collections there. The mock stays up and picks a saved example to suit the request.</p></div>
+              <div><h3>General Hook</h3><p>Choose it to turn a spec or an exported collection into a mock without signing in. It follows the spec's status codes and stops with the tab.</p></div>
+            </div>
+            <p>General Hook is ours. The spec and the commands are <a href="#rerun">at the end of the page</a>, so you can check the results.</p>
+
+            <h2 id="two">Postman's two kinds of mock</h2>
+            <p>
+              The <strong>hosted mock server</strong> is part of the Postman app. You save example responses in a collection, and
+              Postman serves them from an address on <code>mock.pstmn.io</code>. It needs an account.
+            </p>
+            <p>
+              The <strong><a href="https://www.postman.com/tools/mock-from-spec">mock from spec tool</a></strong> is a web page. Paste an
+              OpenAPI or Swagger file and it gives you a public address for 24 hours without a login. It is the nearest thing Postman has to
+              General Hook, so it is the one we tested. What we say about hosted mock servers comes from Postman's documentation.
+            </p>
+
+            <h2 id="spec">The same OpenAPI spec in both</h2>
+            <p>
+              The spec describes a ship's crew in five operations. Some responses have examples written in the spec and others
+              only have a schema.
+            </p>
+            <div class="window">
+              <table>
+                <thead><tr><th>Request</th><th>Postman's free tool</th><th>General Hook</th></tr></thead>
+                <tbody>
+                <tr><td>GET <code>/crew</code></td><td>200 with <code>{}</code></td><td>The list from the spec</td></tr>
+                <tr><td>POST <code>/crew</code> with JSON</td><td>200, the spec says 201</td><td>201</td></tr>
+                <tr><td>GET <code>/crew/7</code></td><td>Generated sailor with id 3256</td><td>Generated sailor with id 0</td></tr>
+                <tr><td>GET <code>/crew/captain</code></td><td>First example in the spec</td><td>First example in the spec</td></tr>
+                <tr><td>DELETE <code>/crew/7</code></td><td>200 with <code>{}</code>, the spec says 204</td><td>204</td></tr>
+                <tr><td>GET <code>/cargo</code>, not in the spec</td><td>404 with a JSON error</td><td>404 with a JSON error</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Status codes</h3>
+            <p>
+              Postman's tool answered 200 to everything in the spec. Code that waits for a 201 after creating something would fail against this mock
+              and work against the finished API. General Hook uses the first 2xx code listed for the operation.
+            </p>
+
+            <h3>Missing examples</h3>
+            <p>
+              <code>/crew</code> has an example but no schema, and Postman's tool returned an empty object where the spec has a list of two
+              sailors. We tried nine ways of writing an example to see which ones it reads.
+            </p>
+            <div class="window">
+              <table>
+                <thead><tr><th>Where the example is</th><th>Postman's free tool</th><th>General Hook</th></tr></thead>
+                <tbody>
+                <tr><td><code>example</code> beside a schema</td><td>Used</td><td>Used</td></tr>
+                <tr><td><code>example</code> without a schema</td><td>Returns <code>{}</code></td><td>Used</td></tr>
+                <tr><td>Named <code>examples</code> beside a schema</td><td>Skipped, data generated</td><td>First one used</td></tr>
+                <tr><td>Named <code>examples</code> without a schema</td><td>First one used</td><td>First one used</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Adding a schema fixes the second row, and changing <code>examples</code> to a single <code>example</code> fixes the third.</p>
+            <figure class="window">
+              <a href="/compare/postman-mock-tool.jpg"><img src="/compare/postman-mock-tool.jpg" width="1138" height="966" loading="lazy" alt="Postman's mock from spec page showing a public mock address and a log of the requests sent to it" /></a>
+              <figcaption>Postman's tool with our spec loaded. The log fills in as requests arrive.</figcaption>
+            </figure>
+
+            <h2 id="lifetime">How long the mock lasts</h2>
+            <p>
+              The free tool's address works for 24 hours and doesn't depend on your browser. We sent it 40 requests in quick succession and
+              all of them were answered. Its log belongs to the page and clears at the end of the session.
+            </p>
+            <p>
+              General Hook stops with the tab. For a mock that a colleague will try this afternoon while your laptop is
+              shut, Postman's tool is the better choice.
+            </p>
+            <p>A hosted mock server stays up until you delete it.</p>
+
+            <h2 id="collections">Mocking a Postman collection</h2>
+            <p>
+              The free tool only takes specs, so a collection needs either the hosted service or another tool. General Hook reads a
+              collection exported as version 2.1. The first saved response of a request supplies the status and body.
+            </p>
+            <ol>
+              <li>In Postman, open the menu beside the collection and choose Export.</li>
+              <li>Open the <a href="/">mock API server</a> and go to the Upload API tab.</li>
+              <li>Drop in the file, check the routes and press RUN.</li>
+            </ol>
+            <p>
+              A hosted mock server is smarter with collections. It scores the saved examples against the request and sends the closest
+              match, so one path can have a success and an error. General Hook has one response for a path.
+            </p>
+
+            <h2 id="private">Keeping it private</h2>
+            <p>
+              Postman's hosted mock servers can be private, and then callers must send an <code>x-api-key</code> header. A General
+              Hook address is open to anyone who knows it, and so is one from Postman's free tool. Use made-up data in both.
+            </p>
+
+            <h2 id="cost">Cost</h2>
+            <div class="window">
+              <table>
+                <thead><tr><th>Option</th><th>Price</th><th>Login</th></tr></thead>
+                <tbody>
+                <tr><td>Postman, mock from spec</td><td>Free for 24 hours</td><td>No</td></tr>
+                <tr><td>Postman, hosted mock server</td><td>$0.0002 a call</td><td>Yes</td></tr>
+                <tr><td>General Hook</td><td>Free</td><td>No</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              At that rate 10,000 calls cost $2. Postman's plans start with a free one, then Solo at $9 a month and Team at $19 a month per
+              person, both billed yearly. These are from <a href="https://www.postman.com/pricing/">Postman's pricing page</a> on
+              22 December 2026.
+            </p>
+
+            <h2 id="rerun">Run the test yourself</h2>
+            <p>Download <a href="/test-files/ship-api.yaml" download>ship-api.yaml</a>, load it into either tool and set <code>URL</code> to the address you get.</p>
+            <pre>URL="https://your-mock-url"
+
+curl -i "$URL/crew"
+curl -i "$URL/crew" -H 'Content-Type: application/json' \
+  -d '{"name":"Bartholomew Roberts"}'
+curl -i "$URL/crew/7"
+curl -i "$URL/crew/captain"
+curl -i -X DELETE "$URL/crew/7"
+curl -i "$URL/cargo"
+
+<b># what a browser asks before a cross-site POST</b>
+curl -i -X OPTIONS "$URL/crew" -H 'Origin: https://example.com' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: content-type,x-api-key'</pre>
+            <p><a class="btn-go" href="/openapi-mock-server">Open the OpenAPI mock server</a></p>
+          </article>
+          <aside class="contents window" aria-label="On this page">
+            <div class="window-bar"><span class="window-name">On this page</span></div>
+            <!-- contents -->
+          </aside>
+        </div>
+
+        <!-- include footer -->
+      </div>
+    </main>
+
+    <!-- include scripts -->
+  </body>
+</html>

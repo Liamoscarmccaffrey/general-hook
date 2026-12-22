@@ -1,0 +1,59 @@
+openapi: 3.0.3
+info: { title: Ship API, version: 1.0.0 }
+paths:
+  /crew:
+    get:
+      responses:
+        "200":
+          description: Crew list
+          content:
+            application/json:
+              example:
+                - { id: 1, name: Grace O'Malley, role: Captain }
+                - { id: 2, name: Anne Bonny, role: Gunner }
+    post:
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sailor" }
+  /crew/{id}:
+    get:
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        "200":
+          description: One sailor
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sailor" }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              example: { error: No such sailor }
+    delete:
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        "204": { description: Removed }
+  /crew/captain:
+    get:
+      responses:
+        "200":
+          description: The captain
+          content:
+            application/json:
+              examples:
+                grace: { value: { id: 1, name: Grace O'Malley } }
+                anne: { value: { id: 2, name: Anne Bonny } }
+components:
+  schemas:
+    Sailor:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string, example: Mary Read }
+        role: { type: string, enum: [Captain, Gunner, Cook] }
+        email: { type: string, format: email }
+        joined: { type: string, format: date-time }
+        skills: { type: array, items: { type: string } }

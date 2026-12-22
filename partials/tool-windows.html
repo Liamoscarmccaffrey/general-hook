@@ -1,0 +1,73 @@
+<canvas id="poop-canvas" aria-hidden="true"></canvas>
+<div class="window float hidden" id="body-editor-card">
+  <div class="window-bar drag-handle">
+    <span class="window-name">Response body</span>
+    <button class="icon-btn" id="body-editor-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close" /></svg></button>
+  </div>
+  <div class="float-body">
+    <code id="body-editor-label"></code>
+    <textarea id="body-editor-textarea" class="body-editor" spellcheck="false"></textarea>
+    <div class="body-editor-actions">
+      <button class="btn-secondary" id="body-editor-save">Save</button>
+      <select id="body-editor-ct" class="input" style="width:auto">
+        <option value="application/json">application/json</option>
+        <option value="text/plain">text/plain</option>
+        <option value="text/html">text/html</option>
+        <option value="application/xml">application/xml</option>
+        <option value="image/png">image/png</option>
+        <option value="image/jpeg">image/jpeg</option>
+        <option value="application/pdf">application/pdf</option>
+        <option value="application/octet-stream">application/octet-stream</option>
+      </select>
+      <button class="btn-ghost" id="body-upload-btn">Upload file</button>
+      <input type="file" id="body-file-input" hidden />
+      <span class="body-editor-hint" id="body-editor-hint"></span>
+    </div>
+  </div>
+
+</div>
+
+<div class="window float hidden" id="console-card">
+  <div class="window-bar drag-handle">
+    <span class="window-name">Terminal</span>
+    <button class="icon-btn" id="console-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close" /></svg></button>
+  </div>
+  <div id="console"></div>
+</div>
+
+<div class="window float hidden" id="notebook-panel">
+  <div class="window-bar drag-handle">
+    <span class="window-name">Notebook</span>
+    <div class="bar-actions">
+      <button class="icon-btn" id="notebook-download" title="Download notes" aria-label="Download notes"><svg class="icon" aria-hidden="true"><use href="/icons.svg#download" /></svg></button>
+      <button class="icon-btn" id="notebook-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close" /></svg></button>
+    </div>
+  </div>
+  <textarea class="notebook-textarea" id="notebook-textarea" aria-label="Notes" spellcheck="true"></textarea>
+</div>
+
+<div id="spectrum-overlay">
+  <div id="sov-modal" class="window">
+    <div class="window-bar drag-handle"><span class="window-name" id="sov-title">Starting</span></div>
+    <div class="sov-inner">
+      <div id="sov-loading">
+        <p>Starting the server</p>
+        <div class="sov-progress"></div>
+        <p class="sov-note">This takes about ten seconds.</p>
+      </div>
+      <p class="sov-art" id="sov-art"></p>
+      <div class="sov-url-row hidden" id="sov-url-row">
+        <div class="sov-url" id="sov-url"></div>
+        <button class="btn-secondary" id="sov-copy">Copy</button>
+        <a class="btn-secondary" id="sov-open" href="#" target="_blank" rel="noopener">Open</a>
+      </div>
+      <div class="sov-try hidden" id="sov-try"><p>Test it with curl</p><pre id="example-route"></pre></div>
+      <div class="sov-actions hidden" id="sov-actions">
+        <button class="btn-ghost" id="sov-dismiss">Close</button>
+        <span class="sov-meta" id="sov-meta"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="alert"></div>

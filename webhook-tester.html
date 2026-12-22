@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Webhook Tester: Public URL, Headers and Raw Body</title>
+    <meta name="description" content="Get a public URL for testing webhooks and read the headers and raw body of every request. Includes signature checks for Stripe and GitHub." />
+    <link rel="canonical" href="https://generalhook.com/webhook-tester" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="General Hook" />
+    <meta property="og:url" content="https://generalhook.com/webhook-tester" />
+    <meta property="og:title" content="Webhook Tester: Public URL, Headers and Raw Body" />
+    <meta property="og:description" content="Get a public URL for testing webhooks and read the headers and raw body of every request. Includes signature checks for Stripe and GitHub." />
+    <meta property="og:image" content="https://generalhook.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- include head -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "General Hook webhook tester",
+      "url": "https://generalhook.com/webhook-tester",
+      "description": "Get a public URL for testing webhooks and read the headers and raw body of every request. Includes signature checks for Stripe and GitHub.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (runs in the browser)",
+      "featureList": [
+        "Public HTTPS URL",
+        "Raw request body",
+        "Request headers",
+        "Custom replies in Node.js"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "dateModified": "2026-12-22"
+    }
+    </script>
+  </head>
+  <body class="site" data-start-tab="webhooks">
+    <!-- include header -->
+
+    <main>
+      <section class="hero">
+        <!-- include sky -->
+        <div class="hero-inner wrap">
+          <div class="hero-copy">
+            <h1>Webhook tester</h1>
+            <p>Press RUN for a public URL, then open it to read what arrives.</p>
+          </div>
+
+          <!-- include ship -->
+
+          <!-- include tool -->
+        </div>
+      </section>
+
+      <div class="deep">
+        <canvas id="deep-canvas" aria-hidden="true"></canvas>
+
+        <div class="wrap page">
+          <article class="prose">
+            <h2 id="start">Send the first webhook</h2>
+            <p>
+              RUN starts a receiver in this tab, and about ten seconds later a window shows its address. This command sends
+              a small JSON body to it.
+            </p>
+            <pre>curl https://your-url.browserportal.io/test \
+  -H 'Content-Type: application/json' \
+  -d '{"hello":"world"}'</pre>
+            <p>The sender gets a 200 and a numbered receipt.</p>
+            <pre>{"received":true,"id":1}</pre>
+            <p>
+              Open the same address in a browser to read the request. The page updates every two seconds and shows the latest 100. Any
+              path works, so <code>/stripe</code> and <code>/github</code> can share one address and still be told apart.
+            </p>
+            <figure class="window">
+              <a href="/compare/general-hook-dashboard.jpg"><img src="/compare/general-hook-dashboard.jpg" width="1280" height="800" loading="lazy" alt="Webhook receiver page showing a POST to /stripe, with the JSON body beside its headers" /></a>
+              <figcaption>A sample Stripe event. Raw body, under the request, has the bytes exactly as they were sent.</figcaption>
+            </figure>
+
+            <h2 id="stripe">Test a Stripe webhook</h2>
+            <ol>
+              <li>Add a webhook endpoint in a Stripe sandbox, using your address with <code>/stripe</code> on the end.</li>
+              <li>Select the events you want, such as <code>payment_intent.succeeded</code>.</li>
+              <li>Make a test payment, or trigger the event with Stripe's command line tool.</li>
+            </ol>
+            <pre>stripe trigger payment_intent.succeeded</pre>
+            <p>
+              The request arrives with a <code>Stripe-Signature</code> header. It holds a timestamp marked <code>t</code> and a
+              signature marked <code>v1</code>, which is an HMAC of the timestamp, a full stop and the raw body.
+              <a href="#answer">The code to check it</a> is further down.
+            </p>
+
+            <h2 id="github">Test a GitHub webhook</h2>
+            <ol>
+              <li>In the repository, go to Settings, then Webhooks, then Add webhook.</li>
+              <li>Paste your address with <code>/github</code> on the end as the payload URL.</li>
+              <li>Set the content type to <code>application/json</code> and save.</li>
+            </ol>
+            <p>
+              GitHub sends a <code>ping</code> event straight away. The <code>X-GitHub-Event</code> header names the event, because the
+              body doesn't. Past deliveries are listed on the webhook's page in GitHub, where Redeliver sends one again.
+            </p>
+            <p>
+              The default content type is a form, which wraps the JSON in a field called <code>payload</code>. If the body starts with
+              <code>payload=%7B</code>, that setting is the cause.
+            </p>
+
+            <h2 id="raw">Why the raw body matters</h2>
+            <p>
+              A signature covers the exact bytes that were sent. Parsing JSON and writing it out again can change the spacing, and it turns
+              <code>10.00</code> into <code>10</code>. The data means the same but the signature no longer matches.
+            </p>
+            <pre>sent      { "id":  "evt_test",   "amount": 10.00 }
+parsed    {"id":"evt_test","amount":10}</pre>
+            <p>
+              This is the usual reason a signature check fails in Express, where <code>express.json()</code> replaces the body before
+              your code sees it. The examples below use <code>express.raw()</code> to keep the bytes. The receiver on this page
+              also stores them unchanged, and shows a body that isn't text as base64.
+            </p>
+
+            <h2 id="answer">Check a signature and answer</h2>
+            <p>
+              The receiver replies 200 to everything. To test a handler that can say no, save one of these as <code>server.js</code>,
+              put your own secret in it and drop it into the Upload API tab. Logged lines appear in the terminal window.
+            </p>
+            <h3>GitHub</h3>
+            <pre>const express = require("express");
+const { createHmac, timingSafeEqual } = require("crypto");
+const app = express();
+const SECRET = "test-secret";
+
+app.post("/github", express.raw({ type: "*/*" }), (req, res) =&gt; {
+  const hash = createHmac("sha256", SECRET).update(req.body).digest("hex");
+  const expected = Buffer.from("sha256=" + hash);
+  const sent = Buffer.from(req.get("X-Hub-Signature-256") || "");
+  if (sent.length !== expected.length || !timingSafeEqual(sent, expected)) {
+    return res.status(401).send("Bad signature");
+  }
+  console.log(req.get("X-GitHub-Event"), JSON.parse(req.body));
+  res.send("ok");
+});
+
+app.listen(3000);</pre>
+            <h3>Stripe</h3>
+            <pre>const express = require("express");
+const { createHmac, timingSafeEqual } = require("crypto");
+const app = express();
+const SECRET = "whsec_test";
+
+app.post("/stripe", express.raw({ type: "*/*" }), (req, res) =&gt; {
+  const header = req.get("Stripe-Signature") || "";
+  const parts = Object.fromEntries(header.split(",").map((p) =&gt; p.split("=")));
+  const hash = createHmac("sha256", SECRET)
+    .update(parts.t + "." + req.body)
+    .digest("hex");
+  const sent = Buffer.from(parts.v1 || "");
+  if (sent.length !== hash.length || !timingSafeEqual(sent, Buffer.from(hash))) {
+    return res.status(400).send("Bad signature");
+  }
+  console.log(JSON.parse(req.body).type);
+  res.json({ received: true });
+});
+
+app.listen(3000);</pre>
+            <p>
+              Stripe's own library makes the same comparison and also turns away old timestamps, which stops a captured request from being
+              sent again later. Use it in production.
+            </p>
+
+            <h3>Send a signed request yourself</h3>
+            <p>This signs a body the way GitHub does. Change one character of the body and the reply becomes a 401.</p>
+            <pre>URL="https://your-url.browserportal.io"
+BODY='{"zen":"Design for failure."}'
+SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac test-secret | sed 's/.*= //')
+
+curl -i "$URL/github" -H 'Content-Type: application/json' \
+  -H 'X-GitHub-Event: ping' \
+  -H "X-Hub-Signature-256: sha256=$SIG" \
+  -d "$BODY"</pre>
+
+            <h2 id="slack">Slack's URL check</h2>
+            <p>
+              Slack sends a code called <code>challenge</code> to a new Events API address and expects it back in the reply. The
+              receiver's fixed receipt fails that check, so Slack needs a server of its own.
+            </p>
+            <pre>const express = require("express");
+const app = express();
+
+app.post("/slack", express.json(), (req, res) =&gt; {
+  if (req.body.type === "url_verification") {
+    return res.send(req.body.challenge);
+  }
+  console.log(req.body.event);
+  res.sendStatus(200);
+});
+
+app.listen(3000);</pre>
+            <p>Run it from the Upload API tab, then enter your address with <code>/slack</code> on the end as the Request URL in Slack.</p>
+
+            <h2 id="tab">Keep the tab open</h2>
+            <p>
+              The receiver is part of this tab, so closing or refreshing the page ends it and clears its requests. A sender that calls the
+              old address gets no answer. For webhooks that arrive overnight,
+              <a href="/compare/webhook-site-alternative">webhook.site</a> keeps up to 50 for free.
+            </p>
+            <p>
+              The address is public. Use test keys, and change any secret that has passed through it.
+            </p>
+          </article>
+          <aside class="contents window" aria-label="On this page">
+            <div class="window-bar"><span class="window-name">On this page</span></div>
+            <!-- contents -->
+          </aside>
+        </div>
+
+        <!-- include footer -->
+      </div>
+    </main>
+
+    <!-- include tool-windows -->
+    <!-- include scripts -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

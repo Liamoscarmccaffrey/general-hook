@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>webhook.site Alternative, Tested With the Same Webhooks</title>
+    <meta name="description" content="We sent the same webhooks to webhook.site and General Hook. See what was stored, what happened at the free limit and what the sender got back." />
+    <link rel="canonical" href="https://generalhook.com/compare/webhook-site-alternative" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="General Hook" />
+    <meta property="og:url" content="https://generalhook.com/compare/webhook-site-alternative" />
+    <meta property="og:title" content="webhook.site Alternative, Tested With the Same Webhooks" />
+    <meta property="og:description" content="We sent the same webhooks to webhook.site and General Hook. See what was stored, what happened at the free limit and what the sender got back." />
+    <meta property="og:image" content="https://generalhook.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- include head -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "General Hook vs webhook.site",
+      "description": "We sent the same webhooks to webhook.site and General Hook. See what was stored, what happened at the free limit and what the sender got back.",
+      "url": "https://generalhook.com/compare/webhook-site-alternative",
+      "image": "https://generalhook.com/compare/general-hook-dashboard.jpg",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "General Hook",
+        "url": "https://generalhook.com/"
+      }
+    }
+    </script>
+  </head>
+  <body class="site">
+    <!-- include header -->
+
+    <main>
+      <section class="hero page-hero">
+        <!-- include sky -->
+        <div class="hero-inner wrap">
+          <div class="hero-copy">
+            <h1>General Hook vs webhook.site</h1>
+            <p>We sent the same webhooks to both and read back what they had stored. Tested on <time datetime="2026-12-22">22 December 2026</time>.</p>
+          </div>
+
+          <!-- include ship -->
+        </div>
+      </section>
+
+      <div class="deep">
+        <canvas id="deep-canvas" aria-hidden="true"></canvas>
+
+        <div class="wrap page">
+          <article class="prose">
+            <h2 id="verdict">Which one to use</h2>
+            <div class="window verdict">
+              <div><h3>webhook.site</h3><p>Choose it for webhooks that arrive while you are away. A free URL lasts a week and collects up to 50 requests with the page closed.</p></div>
+              <div><h3>General Hook</h3><p>Choose it for a testing session that needs more than 50 requests, or to answer with your own code. It stops as soon as you close the tab.</p></div>
+            </div>
+            <p>General Hook is ours. The test commands are <a href="#rerun">at the end of the page</a>, so you can check the results.</p>
+
+            <h2 id="same-webhook">The same webhook in both</h2>
+            <p>This is a sample Stripe event with a made-up signature. IP addresses and URLs are hidden in the pictures.</p>
+            <figure class="window">
+              <a href="/compare/webhook-site-dashboard.jpg"><img src="/compare/webhook-site-dashboard.jpg" width="1280" height="800" loading="lazy" alt="webhook.site showing a POST to /stripe, with a list of requests on the left, headers on the right and formatted JSON below" /></a>
+              <figcaption>webhook.site lists requests down the side and opens one at a time. The counter reads 13/50.</figcaption>
+            </figure>
+            <figure class="window">
+              <a href="/compare/general-hook-dashboard.jpg"><img src="/compare/general-hook-dashboard.jpg" width="1280" height="800" loading="lazy" alt="General Hook showing the same POST to /stripe, with the JSON body beside its headers" /></a>
+              <figcaption>General Hook shows the requests in one scrolling page, newest first.</figcaption>
+            </figure>
+            <p>
+              webhook.site is easier to search once the list gets long, and its headers are closer to what was sent. Ours pass
+              through BrowserPod and Cloudflare, which add some such as <code>cf-ray</code> and change <code>host</code> to
+              <code>localhost</code>. The public hostname is in <code>x-forwarded-host</code>.
+            </p>
+
+            <h2 id="stored">What was stored</h2>
+            <p>These requests tend to trip up a webhook handler.</p>
+            <div class="window">
+              <table>
+                <thead><tr><th>Sent</th><th>webhook.site</th><th>General Hook</th></tr></thead>
+                <tbody>
+                <tr><td>JSON with odd spacing and <code>10.00</code></td><td>Raw body identical</td><td>Raw body identical</td></tr>
+                <tr><td>Form fields</td><td>Raw body, and the fields decoded</td><td>Raw body only</td></tr>
+                <tr><td>Form with a file</td><td>Fields listed, file downloads intact</td><td>Whole body as base64, no file download</td></tr>
+                <tr><td>13 bytes of raw binary</td><td>4 bytes replaced with <code>?</code></td><td>Identical, shown as base64</td></tr>
+                <tr><td>JSON cut off halfway</td><td>Kept as text</td><td>Kept as text</td></tr>
+                <tr><td>GET with <code>?code=abc&amp;state=xyz</code></td><td>Values split out</td><td>Shown in the path</td></tr>
+                <tr><td>PUT, DELETE and OPTIONS</td><td>Logged</td><td>Logged</td></tr>
+                <tr><td>1 MB of JSON</td><td>All 1,000,010 bytes</td><td>All 1,000,010 bytes</td></tr>
+                <tr><td>GET <code>/404</code></td><td>Logged, replied 404</td><td>Logged, replied 200</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Signatures</h3>
+            <p>
+              Stripe, GitHub and Shopify sign the exact bytes of the body. A formatted view changes the spacing, and both
+              tools' formatted views also turned <code>10.00</code> into <code>10</code>. A hash of that text won't match the signature.
+            </p>
+            <pre>{ "id":  "evt_test",   "amount": 10.00, "name": "Zoë" }</pre>
+            <p>
+              Both can return that line unchanged. In webhook.site, untick <strong>Format JSON</strong>. In General Hook, open
+              <strong>Raw body</strong> under the request.
+            </p>
+
+            <h3>Binary bodies</h3>
+            <p>
+              We posted the start of a PNG as <code>application/octet-stream</code>. webhook.site recorded the right size, but its
+              raw content has a <code>?</code> in place of every byte that isn't valid text.
+            </p>
+            <pre>sent          89 50 4e 47 0d 0a 1a 0a 00 01 ff fe 80
+webhook.site  <b>3f</b> 50 4e 47 0d 0a 1a 0a 00 01 <b>3f 3f 3f</b>
+General Hook  89 50 4e 47 0d 0a 1a 0a 00 01 ff fe 80</pre>
+            <p>
+              The same bytes sent to webhook.site as a file in a form came back intact. General Hook failed this test the first
+              time. We fixed it and ran the whole set again, and the table shows the second run.
+            </p>
+
+            <h2 id="limit">The free limit</h2>
+            <p>webhook.site's pricing page says a free URL takes 50 requests and its FAQ says 100. We counted, and number 51 was refused.</p>
+            <pre>HTTP/2 429
+Request limit exceeded. Sign up to unlock more requests.</pre>
+            <p>
+              The first 50 stay readable and later ones are lost. The sender sees a failure too, and some services retry or
+              switch off an endpoint that keeps failing.
+            </p>
+            <p>
+              General Hook drops the oldest requests instead. We sent 131, all of them got a 200, and numbers 32 to 131 were
+              still there at the end.
+            </p>
+
+            <h2 id="closing">After you close the tab</h2>
+            <p>webhook.site carries on. Its server owns the URL, so you can come back within the week and read what arrived.</p>
+            <p>
+              General Hook stops, because the server was in that tab. We closed it and sent another request, which hung until
+              curl gave up after 60 seconds. The next server has a different address, so the webhook settings need changing as well.
+            </p>
+            <p>This is the main reason to pick webhook.site over us.</p>
+
+            <h2 id="reply">What the sender gets back</h2>
+            <p>
+              webhook.site replies 200 with a short HTML message, which you can change under <strong>Edit</strong>. A status code
+              at the end of the URL sets the reply, so <code>/404</code> returns a 404.
+            </p>
+            <p>General Hook's receiver always replies 200 with a receipt.</p>
+            <pre>{"received":true,"id":1}</pre>
+            <p>
+              To answer differently, load a <code>server.js</code> in the Upload API tab. The webhook tester page has
+              <a href="/webhook-tester#answer">a handler that checks GitHub's signature</a>. webhook.site runs code through Custom
+              Actions on its paid plans.
+            </p>
+            <p>
+              If your handler is on your own machine, webhook.site is the better fit. Its
+              <a href="https://docs.webhook.site/cli.html">command line tool</a> forwards requests to localhost, and we have no equivalent.
+            </p>
+
+            <h2 id="privacy">Who can read the requests</h2>
+            <p>
+              Anyone with a free webhook.site address can read what was sent to it. General Hook works the same way while it is
+              running. Send test data to either one, and change any secret that passes through.
+            </p>
+            <p>
+              webhook.site stores free requests on its servers until the URL expires. General Hook keeps them in the tab's
+              memory, although they travel through BrowserPod to get there. Paid webhook.site URLs are behind a login by default.
+            </p>
+
+            <h2 id="cost">Cost</h2>
+            <p>General Hook is free. webhook.site has a free URL and paid plans.</p>
+            <div class="window">
+              <table>
+                <thead><tr><th>Plan</th><th>Monthly</th><th>Yearly</th><th>Requests kept</th></tr></thead>
+                <tbody>
+                <tr><td>Free</td><td>$0</td><td>$0</td><td>First 50, for 1 week</td></tr>
+                <tr><td>Basic</td><td>$9</td><td>$90</td><td>Latest 1,000</td></tr>
+                <tr><td>Pro</td><td>$19</td><td>$190</td><td>Latest 10,000</td></tr>
+                <tr><td>Enterprise</td><td>$69</td><td>$699</td><td>Latest 100,000</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Paid URLs don't expire, and their requests are deleted after 365 days at most. Prices are from
+              <a href="https://webhook.site/pricing">webhook.site's pricing page</a> on 22 December 2026, before tax. The $9 plan
+              makes sense for an address that a live service will call for months, which General Hook can't offer.
+            </p>
+
+            <h2 id="rerun">Run the test yourself</h2>
+            <p>Set <code>URL</code> to an address from either tool.</p>
+            <pre>URL="https://your-test-url"
+
+<b># exact JSON spacing</b>
+curl "$URL/json" -H 'Content-Type: application/json' \
+  -d '{ "id":  "evt_test",   "amount": 10.00, "name": "Zoë" }'
+
+<b># raw binary</b>
+printf '\x89PNG\r\n\x1a\n\x00\x01\xff\xfe\x80' &gt; test.bin
+curl "$URL/binary" -H 'Content-Type: application/octet-stream' \
+  --data-binary @test.bin
+
+<b># file in a form</b>
+curl "$URL/form" -F note=hello -F file=@test.bin
+
+<b># status code</b>
+curl -i "$URL/404"
+
+<b># free limit</b>
+for n in $(seq 1 110); do
+  curl -s -o /dev/null -w "$n %{http_code}\n" "$URL/limit?n=$n" -d "n=$n"
+done</pre>
+            <p><a class="btn-go" href="/webhook-tester">Open the webhook tester</a></p>
+          </article>
+          <aside class="contents window" aria-label="On this page">
+            <div class="window-bar"><span class="window-name">On this page</span></div>
+            <!-- contents -->
+          </aside>
+        </div>
+
+        <!-- include footer -->
+      </div>
+    </main>
+
+    <!-- include scripts -->
+  </body>
+</html>

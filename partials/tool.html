@@ -1,0 +1,113 @@
+<div class="tool window" id="config-card">
+  <div class="window-bar">
+    <span class="window-name">Server</span>
+    <div class="bar-actions">
+      <button class="bar-btn" id="toggle-terminal-btn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/icons.svg#terminal" /></svg>Terminal</button>
+      <button class="bar-btn" id="notebook-btn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/icons.svg#notebook" /></svg>Notebook</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="builder">Create API</button>
+    <button class="tab" data-tab="upload">Upload API</button>
+    <button class="tab" data-tab="spec">OpenAPI YAML</button>
+    <button class="tab" data-tab="webhooks">Launch webhook</button>
+  </div>
+  <div class="tab-panel" id="tab-builder">
+    <div class="tab-panel-inner">
+      <p class="tab-desc">RUN serves the routes below.</p>
+      <div class="section-header">
+        <span class="section-title">Routes</span>
+        <div class="section-actions">
+          <button class="btn-icon" id="download-routes-btn" title="Download routes.json" aria-label="Download routes.json">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#download" /></svg>
+          </button>
+          <button class="btn-ghost" id="add-btn"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plus" /></svg>Add</button>
+        </div>
+      </div>
+      <div id="routes-list"></div>
+      <div id="new-route-form" class="new-route-form hidden">
+        <select id="nr-method" class="input input-method">
+          <option>GET</option><option>POST</option><option>PUT</option>
+          <option>PATCH</option><option>DELETE</option>
+        </select>
+        <input id="nr-path" class="input input-path" type="text" placeholder="/path" />
+        <input id="nr-status" class="input input-status" type="number" value="200" min="100" max="599" />
+        <button class="btn-secondary" id="nr-save">Add</button>
+        <button class="btn-ghost" id="nr-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel hidden" id="tab-upload">
+    <div class="tab-panel-inner">
+      <p class="tab-desc">Upload a spec or export file to serve its routes.</p>
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#upload" /></svg></div>
+        <div class="dropzone-text">Drop a file or click to browse</div>
+        <div class="dropzone-hint">
+          OpenAPI, Swagger, Postman, Insomnia, HAR, routes.json or server.js
+        </div>
+        <input type="file" id="file-input" accept=".json,.yaml,.yml,.js,.har" hidden />
+      </div>
+      <div id="upload-result" class="hidden"></div>
+    </div>
+  </div>
+  <div class="tab-panel hidden" id="tab-spec">
+    <div class="tab-panel-inner">
+      <p class="tab-desc">Add endpoints to write an OpenAPI 3.0 spec. RUN serves it as a mock API.</p>
+      <div class="spec-info-row">
+        <input class="input spec-input-title" id="spec-title" type="text" placeholder="API title" />
+        <input class="input spec-input-version" id="spec-version" type="text" placeholder="Version" />
+      </div>
+      <div class="spec-two-col">
+        <div class="spec-left">
+          <div class="section-header">
+            <span class="section-title">Endpoints</span>
+            <button class="btn-ghost" id="spec-add-btn"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plus" /></svg>Add</button>
+          </div>
+          <div id="spec-endpoints-list"></div>
+          <div id="spec-new-form" class="new-route-form hidden">
+            <select id="sp-method" class="input input-method">
+              <option>GET</option><option>POST</option><option>PUT</option>
+              <option>PATCH</option><option>DELETE</option>
+            </select>
+            <input id="sp-path" class="input input-path" type="text" placeholder="/path" />
+            <input id="sp-status" class="input input-status" type="number" value="200" min="100" max="599" />
+            <input id="sp-summary" class="input input-summary" type="text" placeholder="Summary" />
+            <button class="btn-secondary" id="sp-save">Add</button>
+            <button class="btn-ghost" id="sp-cancel">Cancel</button>
+          </div>
+        </div>
+        <div class="spec-right">
+          <div class="section-header">
+            <span class="section-title">YAML</span>
+            <div class="spec-preview-actions">
+              <button class="btn-icon" id="spec-copy-btn" title="Copy YAML" aria-label="Copy YAML">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#copy" /></svg>
+              </button>
+              <a class="btn-icon" id="spec-download-btn" href="#" download="openapi.yaml" title="Download YAML" aria-label="Download YAML">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#download" /></svg>
+              </a>
+            </div>
+          </div>
+          <pre class="spec-preview" id="spec-preview"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel hidden" id="tab-webhooks">
+    <div class="tab-panel-inner">
+      <p class="tab-desc">RUN starts a webhook receiver. Its URL opens a page listing the requests it gets.</p>
+      <div class="webhook-test">
+        <p>Test it with curl</p>
+        <pre>curl -d '{"hello":"world"}' https://your-url.browserportal.io/test</pre>
+      </div>
+    </div>
+  </div>
+  <div class="tool-foot">
+    <div class="tool-status" aria-live="polite">
+      <span id="status" class="status status-idle"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Offline</span></span>
+      <button class="btn-ghost hidden" id="view-portal-btn">Show URL</button>
+    </div>
+    <button class="btn-run" id="start-btn">RUN</button>
+  </div>
+</div>

@@ -3,32 +3,28 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Free Mock API Server &amp; Webhook Inspector · General Hook</title>
-    <meta name="description" content="Free in-browser mock API server and webhook inspector. Build and test APIs, import OpenAPI or Postman specs, and capture live webhooks — no account, no backend." />
+    <title>Free Mock API Server and Webhook Tester | General Hook</title>
+    <meta name="description" content="Mock an API or catch webhooks on a free public URL, hosted from your browser tab. Import an OpenAPI spec or HAR file to serve its routes." />
     <link rel="canonical" href="https://generalhook.com/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="General Hook" />
     <meta property="og:url" content="https://generalhook.com/" />
-    <meta property="og:title" content="Free Mock API Server &amp; Webhook Inspector · General Hook" />
-    <meta property="og:description" content="Free in-browser mock API server and webhook inspector. Build and test APIs, import OpenAPI or Postman specs, and capture live webhooks — no account, no backend." />
+    <meta property="og:title" content="Free Mock API Server and Webhook Tester | General Hook" />
+    <meta property="og:description" content="Mock an API or catch webhooks on a free public URL, hosted from your browser tab. Import an OpenAPI spec or HAR file to serve its routes." />
     <meta property="og:image" content="https://generalhook.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="General Hook — free in-browser mock API server and webhook inspector" />
+    <meta property="og:image:alt" content="General Hook, a free in-browser mock API server and webhook tester" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Free Mock API Server &amp; Webhook Inspector · General Hook" />
-    <meta name="twitter:description" content="Free in-browser mock API server and webhook inspector. Build and test APIs, import OpenAPI or Postman specs, and capture live webhooks — no account, no backend." />
+    <meta name="twitter:title" content="Free Mock API Server and Webhook Tester | General Hook" />
+    <meta name="twitter:description" content="Mock an API or catch webhooks on a free public URL, hosted from your browser tab. Import an OpenAPI spec or HAR file to serve its routes." />
     <meta name="twitter:image" content="https://generalhook.com/og-image.png" />
 
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/src/style.css" />
+    <!-- include head -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -37,13 +33,13 @@
       "url": "https://generalhook.com/",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any (runs in the browser)",
-      "description": "Free in-browser mock API server and webhook inspector. Build and test APIs, import OpenAPI or Postman specs, and capture live webhooks — no account, no backend.",
+      "description": "Mock an API or catch webhooks on a free public URL, hosted from your browser tab. Import an OpenAPI spec or HAR file to serve its routes.",
       "featureList": [
         "Free mock API server",
-        "Webhook inspector with public URL",
+        "Webhook tester with public URL",
         "Import OpenAPI, Swagger, Postman, Insomnia and HAR",
         "Generate OpenAPI YAML",
-        "Runs entirely in the browser via WebAssembly — no install, no account"
+        "Runs a Node.js server in the browser with WebAssembly"
       ],
       "offers": {
         "@type": "Offer",
@@ -51,291 +47,167 @@
         "priceCurrency": "USD"
       },
       "datePublished": "2026-06-16",
-      "dateModified": "2026-06-16"
+      "dateModified": "2026-12-22"
     }
     </script>
-  <script>if(localStorage.getItem('general-hook:theme')==='light')document.body.classList.add('light');</script>
   </head>
-  <body class="scene-page">
-    <div id="starfield" aria-hidden="true"></div>
-    <canvas id="poop-canvas" aria-hidden="true"></canvas>
-    <div class="app">
+  <body class="site">
+    <!-- include header -->
 
-      <div class="spectrum-stripe"></div>
+    <main>
+      <section class="hero">
+        <!-- include sky -->
+        <div class="hero-inner wrap">
+          <div class="hero-copy">
+            <h1>Mock API server and webhook tester</h1>
+            <p>Press RUN to put an API on a public URL, hosted from this browser tab.</p>
+          </div>
 
-      <div class="app-header">
-        <div class="maker-credit">
-          Made with <a href="https://browserpod.io" target="_blank" rel="noopener">BrowserPod</a>
+          <!-- include ship -->
+
+          <!-- include tool -->
         </div>
-        <div class="ship-controls">
-          <button class="btn-primary btn-run" id="start-btn">RUN</button>
-          <div class="settings-wrapper">
-            <button class="btn-settings" id="settings-btn">&#x2630;</button>
-            <div class="settings-dropdown hidden" id="settings-dropdown">
-              <button id="toggle-ambience-btn">SEA SOUND: OFF</button>
-              <button id="toggle-terminal-btn">SEE TERMINAL</button>
-              <button id="notebook-btn">NOTEBOOK</button>
-              <a href="/docs.html" target="_blank" rel="noopener">DOCS</a>
-            </div>
-            <div class="notebook-panel hidden" id="notebook-panel">
-              <div class="notebook-header drag-handle">
-                <span class="notebook-title">Notebook</span>
-                <div class="notebook-actions">
-                  <button class="notebook-download" id="notebook-download">DOWNLOAD</button>
-                  <button class="notebook-close" id="notebook-close" aria-label="Close notebook">CLOSE</button>
-                </div>
+      </section>
+
+      <div class="deep">
+        <canvas id="deep-canvas" aria-hidden="true"></canvas>
+
+        <section class="wrap dive dive-api" id="mock-api">
+          <div class="dive-copy">
+            <h2>Mock an API before the backend exists</h2>
+            <p>
+              Add a path and write the JSON it returns. RUN starts a Node.js server in the tab and gives it a public
+              HTTPS URL, which takes about ten seconds.
+            </p>
+            <p>
+              The first request here is answered by the <code>/crew/{id}</code> route. The second asks for a path
+              the server doesn't know and gets a 404.
+            </p>
+            <p><a href="#config-card">Edit the routes</a></p>
+          </div>
+          <div class="window terminal-window">
+            <div class="window-bar"><span class="window-name">Terminal</span></div>
+            <pre id="api-example"><b>$ curl -i https://your-url.browserportal.io/crew/1</b>
+
+HTTP/2 200
+content-type: application/json; charset=utf-8
+
+<i>{"id":1,"name":"Grace O'Malley","role":"Captain"}</i>
+
+<b>$ curl -i https://your-url.browserportal.io/ship</b>
+
+HTTP/2 404
+content-type: application/json; charset=utf-8
+
+<i>{"error":"No matching route","method":"GET","path":"/ship"}</i></pre>
+          </div>
+        </section>
+
+        <section class="wrap dive dive-webhook" id="webhook-tester">
+          <div class="window hook-window">
+            <div class="window-bar"><span class="window-name">Webhook receiver</span><span>#12</span></div>
+            <div class="hook-line"><span class="route-method POST">POST</span> /stripe</div>
+            <div class="hook-grid">
+              <div>
+                <h3>Body</h3>
+                <pre>{
+  "id": "evt_test",
+  "type": "payment_intent.succeeded",
+  "data": {
+    "object": {
+      "amount": 2000,
+      "currency": "gbp"
+    }
+  }
+}</pre>
               </div>
-              <div class="notebook-page">
-                <div class="notebook-margin" aria-hidden="true"></div>
-                <textarea class="notebook-textarea" id="notebook-textarea" placeholder="Write your notes here..." spellcheck="true"></textarea>
+              <div>
+                <h3>Headers</h3>
+                <dl>
+                  <dt>content-type</dt><dd>application/json</dd>
+                  <dt>content-length</dt><dd>102</dd>
+                  <dt>user-agent</dt><dd>Stripe/1.0 (test)</dd>
+                  <dt>stripe-signature</dt><dd>t=1767225600,v1=testsignature</dd>
+                </dl>
               </div>
             </div>
           </div>
-          <button id="theme-btn" class="btn-theme" role="switch" aria-checked="false" aria-label="Toggle day/night mode">
-            <span class="theme-moon">☽</span>
-            <span class="theme-track"><span class="theme-thumb"></span></span>
-            <span class="theme-sun">☀</span>
-          </button>
-        </div>
-      </div>
-
-        <div class="card" id="config-card">
-            <div class="config-card-title drag-handle">
-              <div class="config-card-title-text">GENERAL HOOK</div>
-              <div class="status-strip" aria-live="polite">
-                <span class="status-label" id="status-label">API</span>
-                <div id="status" class="status status-idle">
-                  <span class="status-dot" aria-hidden="true"></span>
-                  <span id="status-text">OFFLINE</span>
-                </div>
-                <button class="btn-view-portal hidden" id="view-portal-btn" title="View server details">&#x2139;</button>
-              </div>
-            </div>
-            <div class="tabs">
-              <button class="tab active" data-tab="builder">CREATE API</button>
-              <button class="tab" data-tab="upload">UPLOAD API</button>
-              <button class="tab" data-tab="spec">OPENAPI YAML</button>
-              <button class="tab" data-tab="webhooks">LAUNCH WEBHOOK</button>
-            </div>
-            <div class="tab-panel" id="tab-builder">
-              <div class="tab-panel-inner">
-                <p class="tab-desc">
-                  Define your API routes manually. Set the HTTP method, path, and status code for each endpoint.
-                  Click <strong>Edit body</strong> on any route to set the JSON response it will return.
-                </p>
-                <div class="section-header">
-                  <span class="section-title">ROUTES</span>
-                  <div class="section-actions">
-                    <button class="btn-icon" id="download-routes-btn" title="Download routes.json">
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="1" y="12" width="12" height="2"/><path d="M7 11 L1 5 H4.5 V1 H9.5 V5 H13 Z"/></svg>
-                    </button>
-                    <button class="btn-ghost" id="add-btn">+ ADD</button>
-                  </div>
-                </div>
-                <div id="routes-list"></div>
-                <div id="new-route-form" class="new-route-form hidden">
-                  <select id="nr-method" class="input input-method">
-                    <option>GET</option><option>POST</option><option>PUT</option>
-                    <option>PATCH</option><option>DELETE</option>
-                  </select>
-                  <input id="nr-path" class="input input-path" type="text" placeholder="/PATH" />
-                  <input id="nr-status" class="input input-status" type="number" value="200" min="100" max="599" />
-                  <button class="btn-secondary" id="nr-save">ADD</button>
-                  <button class="btn-ghost" id="nr-cancel">CANCEL</button>
-                </div>
-              </div>
-            </div>
-            <div class="tab-panel hidden" id="tab-upload">
-              <div class="tab-panel-inner">
-                <p class="tab-desc">
-                  Upload an existing API spec or export file. Routes are extracted automatically.
-                </p>
-                <div class="dropzone" id="dropzone">
-                  <div class="dropzone-icon">&#x2913;</div>
-                  <div class="dropzone-text">DROP FILE OR CLICK TO BROWSE</div>
-                  <div class="dropzone-hint">
-                    OPENAPI 3.X &middot; SWAGGER 2.0 &middot; POSTMAN &middot; INSOMNIA &middot; HAR &middot; ROUTES.JSON &middot; SERVER.JS
-                  </div>
-                  <input type="file" id="file-input" accept=".json,.yaml,.yml,.js,.har" hidden />
-                </div>
-                <div id="upload-result" class="hidden"></div>
-              </div>
-            </div>
-            <div class="tab-panel hidden" id="tab-spec">
-              <div class="tab-panel-inner">
-                <p class="tab-desc">
-                  Build an OpenAPI 3.0 spec from scratch. Add endpoints, set status codes, and edit response bodies.
-                  The YAML updates live — copy or download it to share with your team or import into other tools.
-                </p>
-                <div class="spec-info-row">
-                  <input class="input spec-input-title" id="spec-title" type="text" placeholder="API TITLE" />
-                  <input class="input spec-input-version" id="spec-version" type="text" placeholder="VERSION" />
-                </div>
-                <div class="spec-two-col">
-                  <div class="spec-left">
-                    <div class="section-header">
-                      <span class="section-title">ENDPOINTS</span>
-                      <button class="btn-ghost" id="spec-add-btn">+ ADD</button>
-                    </div>
-                    <div id="spec-endpoints-list"></div>
-                    <div id="spec-new-form" class="new-route-form hidden">
-                      <select id="sp-method" class="input input-method">
-                        <option>GET</option><option>POST</option><option>PUT</option>
-                        <option>PATCH</option><option>DELETE</option>
-                      </select>
-                      <input id="sp-path" class="input input-path" type="text" placeholder="/PATH" />
-                      <input id="sp-status" class="input input-status" type="number" value="200" min="100" max="599" />
-                      <input id="sp-summary" class="input input-summary" type="text" placeholder="SUMMARY" />
-                      <button class="btn-secondary" id="sp-save">ADD</button>
-                      <button class="btn-ghost" id="sp-cancel">CANCEL</button>
-                    </div>
-                  </div>
-                  <div class="spec-right">
-                    <div class="section-header">
-                      <span class="section-title">YAML</span>
-                      <div class="spec-preview-actions">
-                        <button class="btn-icon" id="spec-copy-btn" title="Copy YAML">
-                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="9" height="9"/><rect x="1" y="1" width="8" height="8" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/></svg>
-                        </button>
-                        <a class="btn-icon" id="spec-download-btn" href="#" download="openapi.yaml" title="Download YAML">
-                          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="1" y="12" width="12" height="2"/><path d="M7 11 L1 5 H4.5 V1 H9.5 V5 H13 Z"/></svg>
-                        </a>
-                      </div>
-                    </div>
-                    <pre class="spec-preview" id="spec-preview"></pre>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tab-panel hidden" id="tab-webhooks">
-              <div class="tab-panel-inner">
-                <p class="tab-desc">
-                  Boots a server that captures every incoming HTTP request and displays it in a live dashboard.
-                  Paste the public URL into any service's webhook settings to inspect payloads in real time —
-                  no configuration needed.
-                </p>
-                <div class="webhook-info">
-                  <p>COMPATIBLE WITH:</p>
-                  <p class="webhook-services">GITHUB &nbsp; STRIPE &nbsp; SLACK &nbsp; SHOPIFY &nbsp; TWILIO &nbsp; SENDGRID</p>
-                </div>
-              </div>
-            </div>
-            <div class="config-hint">
-              This server runs inside this browser tab. Closing or refreshing this page will immediately stop any running API or webhook. To start a new server, refresh the tab.
-            </div>
+          <div class="dive-copy">
+            <h2>Read incoming webhooks byte for byte</h2>
+            <p>
+              The Launch webhook tab gives you a URL to paste into Stripe or GitHub. Open the same URL yourself to
+              read the latest 100 requests.
+            </p>
+            <p>
+              The raw body is stored unchanged, down to its whitespace. Stripe calculates its signature from those
+              exact bytes.
+            </p>
+            <p><a href="/webhook-tester">Test a Stripe, GitHub or Slack webhook</a></p>
           </div>
-        </div>
+        </section>
 
-      <!-- Body editor -->
-      <div class="card hidden" id="body-editor-card">
-        <div class="section-header drag-handle">
-          <span class="section-title">RESPONSE BODY: <code id="body-editor-label"></code></span>
-          <button class="btn-ghost" id="body-editor-close">CLOSE</button>
-        </div>
-        <textarea id="body-editor-textarea" class="body-editor" spellcheck="false"></textarea>
-        <div class="body-editor-actions">
-          <button class="btn-secondary" id="body-editor-save">SAVE</button>
-          <select id="body-editor-ct" class="input" style="width:auto">
-            <option value="application/json">application/json</option>
-            <option value="text/plain">text/plain</option>
-            <option value="text/html">text/html</option>
-            <option value="application/xml">application/xml</option>
-            <option value="image/png">image/png</option>
-            <option value="image/jpeg">image/jpeg</option>
-            <option value="application/pdf">application/pdf</option>
-            <option value="application/octet-stream">application/octet-stream</option>
-          </select>
-          <button class="btn-ghost" id="body-upload-btn">UPLOAD FILE</button>
-          <input type="file" id="body-file-input" hidden />
-          <span class="body-editor-hint" id="body-editor-hint">VALID JSON — { }, [ ], "string", 42, true</span>
-        </div>
-      </div>
+        <section class="wrap dive-import" id="import">
+          <h2>Import an OpenAPI spec or HAR file</h2>
+          <p class="dive-intro">
+            The Upload API tab turns these files into routes.
+          </p>
+          <ul class="manifest window">
+            <li>
+              <h3>HAR</h3>
+              <p>A recording from the browser's network panel. The mock sends back the recorded responses. <a href="/har-to-mock-server">How to record one</a></p>
+              <button class="btn-load" data-sample="capture.har">Load sample</button>
+            </li>
+            <li>
+              <h3>OpenAPI 3</h3>
+              <p>YAML or JSON. Responses use the spec's own examples, or are generated from its schemas. <a href="/openapi-mock-server">How a response is chosen</a></p>
+              <button class="btn-load" data-sample="openapi3.yaml">Load sample</button>
+            </li>
+            <li>
+              <h3>Swagger 2.0</h3>
+              <p>YAML or JSON. The base path is added to the front of every route.</p>
+              <button class="btn-load" data-sample="swagger2.json">Load sample</button>
+            </li>
+            <li>
+              <h3>Postman</h3>
+              <p>Version 2 collections, including nested folders. A request's first saved response is the one served.</p>
+              <button class="btn-load" data-sample="postman.json">Load sample</button>
+            </li>
+            <li>
+              <h3>Insomnia</h3>
+              <p>Version 4 exports. The format has no saved responses, so the bodies start empty.</p>
+              <button class="btn-load" data-sample="insomnia.json">Load sample</button>
+            </li>
+            <li>
+              <h3>server.js</h3>
+              <p>An Express server of your own, listening on port 3000.</p>
+              <a class="btn-load" href="/docs#server-js">Read the docs</a>
+            </li>
+          </ul>
+        </section>
 
-      <!-- Portal URL -->
-      <div class="card hidden" id="portal-card">
-        <div class="portal-label drag-handle">PUBLIC URL</div>
-        <div class="portal-row">
-          <div class="portal-url" id="portal-url">WAITING...</div>
-          <button class="btn-secondary" id="copy-btn">COPY</button>
-          <a class="btn-secondary" id="open-btn" href="#" target="_blank" rel="noopener">OPEN</a>
-        </div>
-        <div class="hint">
-          SHARE THIS URL. OPEN TO SEE ROUTES.<br />
-          TRY: <code id="example-route"></code>
-        </div>
-      </div>
-
-      <!-- ASCII success (visible when server is running) -->
-      <div class="card hidden" id="ascii-success">
-        <pre class="ascii-art" id="ascii-art-text"></pre>
-      </div>
-
-      <!-- Terminal output (hidden, toggled via settings) -->
-      <div class="card hidden" id="console-card">
-        <div class="terminal-label drag-handle">TERMINAL OUTPUT</div>
-        <div id="console" class="terminal"></div>
-      </div>
-
-    </div>
-    <!-- ZX Spectrum tape-load overlay: borders frame page, modal loads in centre -->
-    <div id="spectrum-overlay">
-      <div id="sov-screen-curtain"></div>
-      <div id="sov-screen-scanner"></div>
-      <div class="sov-border sov-top"></div>
-      <div class="sov-border sov-bottom"></div>
-      <div class="sov-border sov-left"></div>
-      <div class="sov-border sov-right"></div>
-      <div id="sov-modal">
-        <div id="sov-curtain"></div>
-        <div id="sov-scanner"></div>
-        <div class="sov-inner drag-handle">
-          <div class="sov-loading" id="sov-loading">LOADING<span id="sov-dots">...</span></div>
-          <pre class="sov-art" id="sov-art"></pre>
-          <div class="sov-url-row hidden" id="sov-url-row">
-            <div class="sov-url" id="sov-url"></div>
-            <button class="btn-secondary" id="sov-copy">COPY</button>
-            <a class="btn-secondary" id="sov-open" href="#" target="_blank" rel="noopener">OPEN</a>
+        <section class="wrap dive dive-limits" id="limits">
+          <div class="dive-copy">
+            <h2>The server runs inside this tab</h2>
+            <p>
+              Closing or refreshing the page shuts it down and clears its captured requests. The next server gets a
+              new URL.
+            </p>
+            <p>A hosted service such as <a href="/compare/webhook-site-alternative">webhook.site</a> keeps its URL up after you leave.</p>
           </div>
-          <div class="sov-actions hidden" id="sov-actions">
-            <button class="btn-ghost" id="sov-dismiss">DISMISS</button>
-            <span class="sov-meta" id="sov-meta"></span>
-          </div>
-        </div>
+          <a class="window compare-card" href="/compare">
+            <span class="window-bar"><span class="window-name">Compare</span></span>
+            <strong>Five other tools, same tests</strong>
+            <span>We gave webhook.site, Beeceptor, Mockoon, Postman and what is left of RequestBin the same spec or webhooks, and wrote down what came back.</span>
+            <em>See the results</em>
+          </a>
+        </section>
+
+        <!-- include footer -->
       </div>
-    </div>
+    </main>
 
-    <canvas id="water-canvas"></canvas>
-    <img class="boat-img" src="/pixel_boat_detailed.svg" alt="" aria-hidden="true" />
-
-    <!-- Welcome screen -->
-    <div id="welcome-screen">
-      <div class="welcome-card">
-        <h1 class="welcome-logo">General Hook — Free In-Browser Mock API Server &amp; Webhook Inspector</h1>
-        <p class="welcome-lead">Build and test APIs instantly — no account, no backend, no setup.</p>
-        <p class="welcome-body">
-          General Hook is a free mock API server and webhook inspector that runs entirely in your browser.
-          Define custom endpoints with JSON responses, import an OpenAPI or Postman spec, or spin up a
-          public webhook receiver to inspect live payloads — all without installing anything or creating an account.
-        </p>
-        <p class="welcome-body">
-          Powered by WebAssembly, your server runs directly inside this browser tab.
-          Nothing is sent to an external server and no data leaves your device.
-        </p>
-        <div class="welcome-notice">
-          <strong>Your server only lives as long as this tab is open.</strong>
-          Closing or refreshing this page will immediately shut down any running API or webhook.
-          To start a fresh server with a new configuration, simply refresh the tab.
-        </div>
-        <button class="btn-primary" id="welcome-start-btn">GET STARTED</button>
-        <p class="welcome-updated">Last updated <time datetime="2026-06-16">16 June 2026</time></p>
-      </div>
-    </div>
-
-    <!-- Toast notification -->
-    <div id="toast" role="alert"></div>
-    <script type="module" src="/src/stars.js"></script>
-    <script type="module" src="/src/clouds.js"></script>
-    <script type="module" src="/src/water.js"></script>
+    <!-- include tool-windows -->
+    <!-- include scripts -->
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
